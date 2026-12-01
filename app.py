@@ -220,6 +220,7 @@ _app_login_wall()
 st.markdown(f"""<style>{_BASE_CSS}
 :root{{--navy:#191d3a;--blue:#1668e3;--muted:#8a8fa3;--line:#e6e8ee;--bg:#f2f3f7}}
 [data-testid="stAppViewContainer"]{{background:var(--bg)}}
+html,[data-testid="stMain"]{{scroll-padding-bottom:110px}}
 .block-container{{max-width:520px !important;
   padding:12px max(12px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom)) !important}}
 
@@ -230,7 +231,28 @@ st.markdown(f"""<style>{_BASE_CSS}
 label[data-testid="stWidgetLabel"] p{{font-size:12px !important;font-weight:600 !important;color:var(--navy) !important}}
 .stButton button,[data-testid="stFormSubmitButton"] button{{border-radius:12px;min-height:46px;font-weight:600}}
 .stButton button[kind="primary"],[data-testid="stFormSubmitButton"] button[kind="primary"]{{
-  background:var(--blue);border-color:var(--blue)}}
+  background:var(--blue);border-color:var(--blue);color:#fff;
+  box-shadow:0 4px 14px rgba(22,104,227,.28);transition:background .15s,box-shadow .15s,transform .05s}}
+.stButton button[kind="primary"] *,[data-testid="stFormSubmitButton"] button[kind="primary"] *{{color:inherit !important}}
+.stButton button[kind="primary"]:hover,[data-testid="stFormSubmitButton"] button[kind="primary"]:hover{{
+  background:#1255c0;border-color:#1255c0;color:#fff}}
+.stButton button[kind="primary"]:active{{transform:scale(.99)}}
+.stButton button[kind="primary"]:focus:not(:active){{color:#fff;border-color:#1255c0}}
+/* tombol disabled: abu-abu jelas, bukan biru pudar */
+.stButton button:disabled,.stButton button[disabled],
+[data-testid="stFormSubmitButton"] button:disabled{{
+  background:#e6e8ee !important;border:1px dashed #c9cdd8 !important;color:#8a8fa3 !important;
+  box-shadow:none !important;cursor:not-allowed !important;opacity:1 !important}}
+.stButton button:disabled *{{color:#8a8fa3 !important}}
+/* tombol sekunder & tertiary */
+.stButton button[kind="secondary"]{{background:#fff;border:1px solid var(--line);color:var(--navy)}}
+.stButton button[kind="secondary"]:hover{{border-color:#b6cdf0;color:var(--blue);background:#f7faff}}
+.stButton button[kind="tertiary"]{{color:var(--muted)}}
+.stButton button[kind="tertiary"]:hover{{color:var(--navy)}}
+/* petunjuk field yang belum diisi */
+.need{{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin:-4px 0 6px;
+  font-size:11px;color:var(--muted)}}
+.need span{{background:#fff4e5;color:#b45309;border:1px solid #fcd9a8;border-radius:20px;padding:2px 9px;font-weight:600}}
 [data-testid="stVerticalBlockBorderWrapper"]{{border-radius:16px}}
 div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]){{background:#fff}}
 
@@ -622,6 +644,10 @@ def _logout():
     st.session_state.update(_auth_ok=False, _auth_login_time=0, _dash_auth_ok=False)
     _cookie_remove(COOKIE_NAME)
 
+def _need_hint(items):
+    st.markdown('<div class="need">Lengkapi:' + "".join(f"<span>{esc(i)}</span>" for i in items) + "</div>",
+                unsafe_allow_html=True)
+
 def _render_footer():
     st.markdown(f"""<div class="footer">
   <div style="display:flex;align-items:center;gap:8px"><img src="{LOGO_IMG}" alt="Mitra">
@@ -744,7 +770,7 @@ if st.session_state["tab"] == "input":
         _run = st.button(f"Proses & Simpan {_n} file" if _n else "Proses & Simpan", type="primary",
                          icon=":material/auto_awesome:", width="stretch", disabled=bool(_missing), key="bulk_run")
         if _missing:
-            st.caption("Lengkapi: " + " · ".join(_missing))
+            _need_hint(_missing)
         if st.session_state["bulk_results"]:
             st.button("Bersihkan hasil", type="tertiary", icon=":material/close:", width="stretch",
                       on_click=_clear_bulk, key="bulk_clear")
@@ -865,7 +891,7 @@ if st.session_state["tab"] == "input":
         _ne_run = st.button("Simpan ke Google Sheets", type="primary", icon=":material/save:",
                             width="stretch", disabled=bool(_missing), key="ne_run")
         if _missing:
-            st.caption("Lengkapi: " + " · ".join(_missing))
+            _need_hint(_missing)
         st.button("Reset form", type="tertiary", icon=":material/restart_alt:", width="stretch",
                   on_click=lambda: (_reset_ne(), st.session_state.update(bulk_results=[])), key="ne_clear")
 
